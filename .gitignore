@@ -1,8 +1,10 @@
 # Local store state. A clone of this hub is also a working store for the
 # `commons` tool; these directories belong to that one machine and are never
-# replicated (journal records, corrupt copies moved aside, temporaries, projection caches).
+# replicated (journal records, corrupt copies moved aside, temporaries, projection caches,
+# and records a command keeps for this store alone, such as a prepared identity recovery).
 /journal/
 /quarantine/
 /retained/
 /tmp/
 /cache/
+/local/
