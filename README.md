@@ -45,8 +45,11 @@ Set `"blobs": "external-only"` in `hub-policy.json` for that configuration.
 
 1. Create a repository from this template.
 2. Edit `hub-policy.json` if the defaults do not suit you (`docs/hub-policy.md` explains each field). Commit
-   it on the default branch.
-3. Pin the tool in `.github/workflows/hub-check.yml` (see *Upgrading the tool pin*).
+   it on the default branch. The template sets one limit, `blob_bytes` at 100 MiB, which is the largest file
+   GitHub accepts in a push.
+3. Pin the tool in `.github/workflows/hub-check.yml` (see *Upgrading the tool pin*). In the same file, check
+   that `on.push.branches` names your default branch. It lists `main` and `next`; a default branch with any
+   other name gets no check on a direct push or a merge until you add it, and nothing reports the gap.
 4. Protect the default branch: require the `hub-check` job and a review before merging. A pull request that
    changes only control-plane files (the policy, this README, the workflow) passes `hub-check` with a
    notice, because CI has nothing to admit; the review is what guards those files. A `CODEOWNERS` entry for

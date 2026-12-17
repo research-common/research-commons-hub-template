@@ -17,7 +17,7 @@
       "default": "stored"
     },
     "limits": {
-      "description": "Operational limits, by name. Each name is one the tool documents (`commons status --limits` lists the names and the tool's defaults); an undocumented name is a configuration error (exit 2). A value is an integer; an object over a limit is refused with class `operational`, the limit name and value printed. No value is set here by default: the defaults are the tool's, and project-wide size policy is still open.",
+      "description": "Operational limits, by name. Each name is one the tool documents (`commons status --limits` lists the names and the tool's defaults); an undocumented name is a configuration error (exit 2). A value is an integer; an object over a limit is refused with class `operational`, the limit name and value printed. The schema's default is empty, which means the tool's defaults; the template's own hub-policy.json sets blob_bytes to 104857600 (100 MiB, the largest file GitHub accepts in a push). Project-wide size policy is still open.",
       "type": "object",
       "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
       "additionalProperties": {"type": "integer", "minimum": 0},

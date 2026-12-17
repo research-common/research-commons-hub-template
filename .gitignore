@@ -8,3 +8,9 @@
 /tmp/
 /cache/
 /local/
+
+# Signing key files. A key file is a secret and never belongs in a hub. Keep yours outside
+# this checkout; this line is a backstop for the common name, not a guarantee (a key saved
+# under another extension is not matched). `commons hub check` also refuses any file outside
+# the store's data paths, so a stray key file in a pull request fails CI.
+*.key

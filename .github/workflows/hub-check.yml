@@ -15,12 +15,17 @@ name: hub-check
 # - No credentials: read-only token, never persisted, never passed to the check. No cache
 #   (a cache written under pull_request_target is a poisoning route into later runs).
 #
-# >>> DRAFT. The next-format CLI has not been released. The tool pin below is a PLACEHOLDER
-# >>> and the first step fails on purpose until a maintainer sets a real release commit.
+# The tool pin below (TOOL_REF) is a release commit. The first step still refuses the all-zero
+# placeholder, so a hub that blanks the pin fails loudly instead of checking with nothing.
+#
+# Pushes are checked on `main` and on `next`: a hub made from this template's `next` branch
+# often keeps `next` as its default branch, and a push trigger that names only `main` then
+# never runs. If your default branch has another name, add it to the list below: a branch
+# that is not listed gets NO check on a direct push or a merge, and nothing reports that.
 on:
   pull_request_target:
   push:
-    branches: [main]
+    branches: [main, next]
 permissions:
   contents: read
 concurrency:
