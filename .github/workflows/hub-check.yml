@@ -8,12 +8,19 @@ name: hub-check
 #
 # Hardening, kept from the alpha template:
 # - pull_request_target, not pull_request, so a PR cannot edit this file to neuter its own
-#   check: the workflow always comes from the base branch.
+#   check: the workflow always comes from this repository's default branch.
 # - The PR head is checked out as DATA only. Nothing from it is executed, built or sourced;
 #   the tool is built from its own repository at a pinned commit BEFORE the PR is fetched.
+#   That is why the hub checkout sets `allow-unsafe-pr-checkout`: actions/checkout refuses a
+#   fork's PR head under pull_request_target unless told the workflow does not run it.
 # - The tool and every action are pinned by full commit SHA.
 # - No credentials: read-only token, never persisted, never passed to the check. No cache
 #   (a cache written under pull_request_target is a poisoning route into later runs).
+#
+# REQUIRED SETTING. GitHub blocks pull_request_target in public repositories unless an
+# Actions policy allows it, and "Use this template" does not copy settings. Without the
+# policy NO check runs on a pull request and the pull request does not say why (README.md,
+# "Start a hub", step 4).
 #
 # The tool pin below (TOOL_REF) is a release commit. The first step still refuses the all-zero
 # placeholder, so a hub that blanks the pin fails loudly instead of checking with nothing.
@@ -79,6 +86,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Fork pull requests: allowed because nothing below executes, builds or sources
+          # anything from hub/. Do not add a step that does.
+          allow-unsafe-pr-checkout: true
       - name: commons hub check
         working-directory: hub
         env:
