@@ -45,17 +45,46 @@ Set `"blobs": "external-only"` in `hub-policy.json` for that configuration.
 
 1. Create a repository from this template.
 2. Edit `hub-policy.json` if the defaults do not suit you (`docs/hub-policy.md` explains each field). Commit
-   it on the default branch.
-3. Pin the tool in `.github/workflows/hub-check.yml` (see *Upgrading the tool pin*).
-4. Protect the default branch: require the `hub-check` job and a review before merging. A pull request that
-   changes only control-plane files (the policy, this README, the workflow) passes `hub-check` with a
-   notice, because CI has nothing to admit; the review is what guards those files. A `CODEOWNERS` entry for
-   `hub-policy.json` and `.github/` makes that review explicit.
-5. Say in this README what the hub is for and how it selects what it admits: curated by its maintainers,
+   it on the default branch. The template sets one limit, `blob_bytes` at 100 MiB, which is the largest file
+   GitHub accepts in a push.
+3. Pin the tool in `.github/workflows/hub-check.yml` (see *Upgrading the tool pin*). In the same file, check
+   that `on.push.branches` names your default branch. It lists `main` and `next`; a default branch with any
+   other name gets no check on a direct push or a merge until you add it, and nothing reports the gap.
+4. Allow the pull request check to run. GitHub blocks the `pull_request_target` event in public
+   repositories unless an Actions policy allows it, and a repository made from a template does not inherit
+   one. Without it a pull request gets no check at all, and nothing on it says why. In the repository's
+   **Settings**, under **Actions**, open **Policies** and create a policy: enforcement **Active**, targeting
+   the workflow `.github/workflows/hub-check.yml`, with a **Restrict events** rule that allows
+   `pull_request_target` and `push`. The rule is an allowlist for that workflow, so leaving `push` out stops
+   the check on pushes. Or, as a repository admin, with the GitHub CLI:
+
+   ```sh
+   gh api -X POST repos/OWNER/REPO/actions/policies --input - <<'EOF'
+   {
+     "name": "hub-check: allow pull_request_target",
+     "enforcement": "active",
+     "conditions": {"workflow_path": {"include": [".github/workflows/hub-check.yml"], "exclude": []}},
+     "rules": [{"type": "restrict_action_events",
+                "parameters": {"allowed_events": ["pull_request_target", "push"]}}]
+   }
+   EOF
+   ```
+
+   A private repository does not need this. To confirm it worked, open a pull request and see that a
+   `check` job runs.
+5. Protect the default branch: require the `check` status (the job of the `hub-check` workflow) and a
+   review before merging. Do this as well as step 4, not instead of it. With the status required and no
+   policy, an ordinary pull request is blocked because no check ran, but a pull request that adds its own
+   workflow with a job named `check` can satisfy the requirement, because the real check never starts.
+   With the policy in place the real check runs, and its failure blocks the pull request whatever else
+   reports. A pull request that changes only control-plane files (the policy, this README, the workflow)
+   passes `hub-check` with a notice, because CI has nothing to admit; the review is what guards those
+   files. A `CODEOWNERS` entry for `hub-policy.json` and `.github/` makes that review explicit.
+6. Say in this README what the hub is for and how it selects what it admits: curated by its maintainers,
    by a published rule anyone can re-apply, or a completeness claim others can check. This is prose for
    people. The tool shows only a selection someone signed (a collection declares one in its editions), so a
    hub as a whole displays as `undeclared`, which readers treat as curated.
-6. Add the GitHub topic `research-commons-hub` (repository settings, "Topics") so people can find the hub:
+7. Add the GitHub topic `research-commons-hub` (repository settings, "Topics") so people can find the hub:
    [github.com/topics/research-commons-hub](https://github.com/topics/research-commons-hub) lists every public
    hub that sets it. A listing there is the hub's own choice, not an endorsement.
 
