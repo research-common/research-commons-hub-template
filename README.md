@@ -73,11 +73,13 @@ Set `"blobs": "external-only"` in `hub-policy.json` for that configuration.
    A private repository does not need this. To confirm it worked, open a pull request and see that a
    `check` job runs.
 5. Protect the default branch: require the `check` status (the job of the `hub-check` workflow) and a
-   review before merging. Requiring the status is also what turns a missing policy into a blocked pull
-   request instead of one that merely shows no check. A pull request that changes only control-plane files
-   (the policy, this README, the workflow) passes `hub-check` with a notice, because CI has nothing to
-   admit; the review is what guards those files. A `CODEOWNERS` entry for `hub-policy.json` and `.github/`
-   makes that review explicit.
+   review before merging. Do this as well as step 4, not instead of it. With the status required and no
+   policy, an ordinary pull request is blocked because no check ran, but a pull request that adds its own
+   workflow with a job named `check` can satisfy the requirement, because the real check never starts.
+   With the policy in place the real check runs, and its failure blocks the pull request whatever else
+   reports. A pull request that changes only control-plane files (the policy, this README, the workflow)
+   passes `hub-check` with a notice, because CI has nothing to admit; the review is what guards those
+   files. A `CODEOWNERS` entry for `hub-policy.json` and `.github/` makes that review explicit.
 6. Say in this README what the hub is for and how it selects what it admits: curated by its maintainers,
    by a published rule anyone can re-apply, or a completeness claim others can check. This is prose for
    people. The tool shows only a selection someone signed (a collection declares one in its editions), so a
