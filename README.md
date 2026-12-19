@@ -43,6 +43,40 @@ marker file); `commons hub where` says which data root is in use.
 
 Full guide: `docs/COLLABORATING.md` in the tool repository.
 
+## Let the pull request check run
+
+Two repository settings, both needed. Neither is copied by **Use this template**.
+
+1. **An Actions policy.** GitHub blocks the `pull_request_target` event in public
+   repositories unless an Actions policy allows it. Without one a pull request gets no
+   check at all, and nothing on it says why. In the repository's **Settings**, under
+   **Actions**, open **Policies** and create a policy: enforcement **Active**, targeting
+   the workflow `.github/workflows/hub-check.yml`, with a **Restrict events** rule that
+   allows `pull_request_target` and `push`. The rule is an allowlist for that workflow, so
+   leaving `push` out stops the check on pushes. Or, as a repository admin, with the
+   GitHub CLI:
+
+   ```sh
+   gh api -X POST repos/OWNER/REPO/actions/policies --input - <<'EOF'
+   {
+     "name": "hub-check: allow pull_request_target",
+     "enforcement": "active",
+     "conditions": {"workflow_path": {"include": [".github/workflows/hub-check.yml"], "exclude": []}},
+     "rules": [{"type": "restrict_action_events",
+                "parameters": {"allowed_events": ["pull_request_target", "push"]}}]
+   }
+   EOF
+   ```
+
+   A private repository does not need this. To confirm it worked, open a pull request and
+   see that a `check` job runs.
+2. **Branch protection.** Protect `main` and require the `check` status (the job of the
+   `hub-check` workflow). Do this as well as the policy, not instead of it. With the status
+   required and no policy, an ordinary pull request is blocked because no check ran, but a
+   pull request that adds its own workflow with a job named `check` can satisfy the
+   requirement, because the real check never starts. With the policy in place the real
+   check runs and refuses any pull request that touches `.github/`, whatever else reports.
+
 ## Upgrading the tool pin
 
 `.github/workflows/hub-check.yml` checks the tool out at a **full commit SHA**, with the
