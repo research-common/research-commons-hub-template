@@ -113,6 +113,11 @@ You never edit an existing file in a hub. To correct something, publish a new st
 
 ## What CI checks
 
+Each direct push is checked as one change. Push data and control-plane edits (such as README changes)
+separately; two commits in one push still count as one change. Each push gets its own check, so a later
+push does not cancel an earlier one. Check both results: a green run on the tip does not cover an earlier
+push. On a pull request, a newer head supersedes the previous check for that pull request.
+
 Each object in a pull request goes through the tool's one validation core, the same function `pull` and
 `push` use. In outline (the full table is `docs/CLI-CONTRACT.md`):
 

@@ -36,7 +36,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: hub-check-${{ github.event.pull_request.number || github.ref }}
+  # A newer PR head replaces the older check. Each push has its own before..after
+  # range, even when two branches receive the same commit. Never group pushes by ref or SHA.
+  group: hub-check-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 jobs:
   check:
